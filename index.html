@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Formattatore Testo & Pulitore Hashtag | Digital Creator Lab</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Cinzel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Cinzel', 'serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0D',
+            charcoal: '#141418',
+            cardHover: '#1A1A20',
+            gold: {
+              light: '#F3E5AB',
+              DEFAULT: '#D4AF37',
+              dark: '#AA820A',
+              muted: 'rgba(212, 175, 55, 0.15)'
+            }
+          },
+          boxShadow: {
+            'gold-glow': '0 0 25px rgba(212, 175, 55, 0.18)',
+            'gold-sm': '0 0 12px rgba(212, 175, 55, 0.12)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #0B0B0D;
+      color: #F8F8F5;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(212, 175, 55, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 88% 90%, rgba(212, 175, 55, 0.05) 0%, transparent 42%);
+      min-height: 100vh;
+    }
+
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #B8860B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-btn-gradient {
+      background: linear-gradient(135deg, #E5C158 0%, #D4AF37 50%, #B58E1D 100%);
+      color: #0B0B0D;
+      transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .gold-btn-gradient:hover {
+      background: linear-gradient(135deg, #F3E5AB 0%, #DFBC48 50%, #C59B27 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(212, 175, 55, 0.32);
+    }
+
+    .gold-btn-gradient:active {
+      transform: translateY(0);
+    }
+
+    .gold-border {
+      border: 1px solid rgba(212, 175, 55, 0.28);
+    }
+
+    .gold-border-focus:focus {
+      outline: none;
+      border-color: #D4AF37;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0B0D;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2A2A32;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4AF37;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade {
+      animation: fadeSlide 0.3s ease forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-obsidian flex flex-col">
+
+  <!-- HEADER BAR -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-gold/20">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Titolo -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-charcoal gold-border flex items-center justify-center shadow-gold-sm shrink-0">
+          <span class="text-xl">✍️</span>
+        </div>
+        <div>
+          <span class="block text-[11px] font-bold tracking-[0.2em] uppercase text-gold">Digital Creator Lab</span>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight">
+            <span data-i18n="appTitlePrefix">Formattatore Testo &</span>
+            <span class="gold-gradient-text" data-i18n="appTitleHighlight">Pulitore Hashtag</span>
+          </h1>
+        </div>
+      </div>
+
+      <!-- Azioni Top: Guida + Scarica HTML + Toggle IT/EN -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenGuide" type="button" class="px-3 py-2 rounded-xl bg-charcoal hover:bg-cardHover gold-border text-gold-light text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+          <span>📖</span>
+          <span data-i18n="guideBtn">Guida Rapida</span>
+        </button>
+
+        <button id="btnDownloadTop" type="button" class="hidden sm:flex px-3 py-2 rounded-xl bg-charcoal hover:bg-cardHover gold-border text-gray-200 hover:text-gold-light text-xs font-semibold items-center gap-1.5 transition cursor-pointer">
+          <span>💾</span>
+          <span data-i18n="downloadShortBtn">Scarica HTML</span>
+        </button>
+
+        <!-- Toggle Lingua -->
+        <div class="flex items-center bg-charcoal gold-border rounded-xl p-1" role="group" aria-label="Language switcher">
+          <button type="button" id="langIT" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-gold text-obsidian">IT</button>
+          <button type="button" id="langEN" class="px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- INTRO COMPATTA -->
+    <section class="text-center max-w-2xl mx-auto">
+      <p data-i18n="heroSubtitle" class="text-sm sm:text-base text-gray-300 leading-relaxed">
+        Metti in risalto i titoli dei tuoi post Facebook in <strong class="text-gold-light">Grassetto e Corsivo Unicode</strong> oppure estrai, deduplica e pulisci gli hashtag in un clic.
+      </p>
+    </section>
+
+    <!-- SELETTORE TAB PRINCIPALE -->
+    <nav class="grid grid-cols-2 gap-2.5 bg-charcoal p-1.5 rounded-2xl gold-border shadow-gold-sm" role="tablist">
+      <button type="button" id="tabBtnUnicode" role="tab" aria-selected="true" class="py-3 px-3 sm:px-5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer gold-btn-gradient shadow-md">
+        <span>🔤</span>
+        <span data-i18n="tab1Title">Formattatore Testo (FB / IG)</span>
+      </button>
+      <button type="button" id="tabBtnHashtag" role="tab" aria-selected="false" class="py-3 px-3 sm:px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-gray-300 hover:text-white hover:bg-obsidian/60">
+        <span>#️⃣</span>
+        <span data-i18n="tab2Title">Estrattore & Pulitore Hashtag</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: FORMATTATORE TESTO UNICODE                         -->
+    <!-- ========================================================= -->
+    <section id="panelUnicode" class="space-y-6 animate-fade">
+
+      <!-- Box Input Testo -->
+      <div class="bg-charcoal gold-border rounded-2xl p-5 sm:p-6 shadow-gold-glow space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="unicodeInput" class="text-xs font-bold uppercase tracking-wider text-gold-light" data-i18n="unicodeInputLabel">
+            Scrivi o incolla il testo da formattare
+          </label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnUnicodeSample" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-white/10 border border-white/10 text-gold-light text-xs font-medium transition cursor-pointer" data-i18n="sampleBtn">
+              ✨ Esempio
+            </button>
+            <button type="button" id="btnUnicodeClear" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-gray-300 hover:text-red-300 text-xs font-medium transition cursor-pointer" data-i18n="clearBtn">
+              🗑️ Pulisci
+            </button>
+          </div>
+        </div>
+
+        <textarea id="unicodeInput" rows="3" placeholder="Scrivi qui il titolo o la frase del tuo post Facebook..." class="w-full bg-obsidian text-white placeholder-gray-500 text-sm sm:text-base rounded-xl p-4 gold-border gold-border-focus resize-y leading-relaxed"></textarea>
+
+        <!-- Barra Separatori & Simboli Rapidi + Contatori -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-gray-400 mr-1" data-i18n="quickSymbolsLabel">Simboli rapidi:</span>
+            <button type="button" data-insert="✅ " class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-white transition cursor-pointer">✅</button>
+            <button type="button" data-insert="👉 " class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-white transition cursor-pointer">👉</button>
+            <button type="button" data-insert="🔹 " class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-white transition cursor-pointer">🔹</button>
+            <button type="button" data-insert="⚡ " class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-white transition cursor-pointer">⚡</button>
+            <button type="button" data-insert="🔥 " class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-white transition cursor-pointer">🔥</button>
+            <button type="button" data-insert="\n━━━━━━━━━━━━━━\n" class="symbol-chip px-2.5 py-1 rounded-lg bg-obsidian hover:bg-gold/20 border border-white/10 hover:border-gold/40 text-xs text-gold-light font-mono transition cursor-pointer">━━━</button>
+          </div>
+
+          <div class="text-xs font-medium text-gray-400 shrink-0" id="unicodeStats">
+            0 caratteri • 0 parole
+          </div>
+        </div>
+      </div>
+
+      <!-- Griglia Stili Unicode Generati -->
+      <div id="unicodeStylesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Generato dinamicamente via JS -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: ESTRATTORE & PULITORE HASHTAG                      -->
+    <!-- ========================================================= -->
+    <section id="panelHashtag" class="hidden space-y-6 animate-fade">
+
+      <!-- Box Input Hashtag / Post Sporco -->
+      <div class="bg-charcoal gold-border rounded-2xl p-5 sm:p-6 shadow-gold-glow space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="hashtagInput" class="text-xs font-bold uppercase tracking-wider text-gold-light" data-i18n="hashtagInputLabel">
+            Incolla un post con #hashtag sparsi oppure una lista di parole chiave
+          </label>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnHashtagSample" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-white/10 border border-white/10 text-gold-light text-xs font-medium transition cursor-pointer" data-i18n="sampleBtn">
+              ✨ Esempio
+            </button>
+            <button type="button" id="btnHashtagClear" class="px-2.5 py-1 rounded-lg bg-obsidian hover:bg-red-500/20 border border-white/10 hover:border-red-500/40 text-gray-300 hover:text-red-300 text-xs font-medium transition cursor-pointer" data-i18n="clearBtn">
+              🗑️ Pulisci
+            </button>
+          </div>
+        </div>
+
+        <textarea id="hashtagInput" rows="4" placeholder="Es. Nuovo video online! #creator #ai #Creator #socialmedia tool, marketing, crescita..." class="w-full bg-obsidian text-white placeholder-gray-500 text-sm rounded-xl p-4 gold-border gold-border-focus resize-y leading-relaxed"></textarea>
+
+        <!-- Pannello Opzioni di Pulizia -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1">
+          <!-- Toggle Rimuovi Duplicati -->
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian/90 border border-white/10 hover:border-gold/40 cursor-pointer transition">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optDedup">Rimuovi duplicati</span>
+            <input type="checkbox" id="optDedup" checked class="w-4 h-4 accent-[#D4AF37] cursor-pointer">
+          </label>
+
+          <!-- Toggle Aggiungi # se mancante -->
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian/90 border border-white/10 hover:border-gold/40 cursor-pointer transition">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optAutoPrefix">Aggiungi # a tutte le parole</span>
+            <input type="checkbox" id="optAutoPrefix" checked class="w-4 h-4 accent-[#D4AF37] cursor-pointer">
+          </label>
+
+          <!-- Toggle Ordina A-Z -->
+          <label class="flex items-center justify-between p-3 rounded-xl bg-obsidian/90 border border-white/10 hover:border-gold/40 cursor-pointer transition">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optSort">Ordina A → Z</span>
+            <input type="checkbox" id="optSort" class="w-4 h-4 accent-[#D4AF37] cursor-pointer">
+          </label>
+
+          <!-- Selettore Stile Maiuscole Hashtag -->
+          <div class="p-3 rounded-xl bg-obsidian/90 border border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optCaseLabel">Formato:</span>
+            <select id="optCase" class="bg-charcoal text-gold-light text-xs font-bold rounded-lg px-2.5 py-1.5 border border-gold/30 focus:outline-none cursor-pointer">
+              <option value="keep" data-i18n="caseKeep">Originale</option>
+              <option value="lower" data-i18n="caseLower">tutto minuscolo</option>
+              <option value="camel" data-i18n="caseCamel">PrimaMaiuscola</option>
+            </select>
+          </div>
+
+          <!-- Selettore Layout Output Hashtag -->
+          <div class="p-3 rounded-xl bg-obsidian/90 border border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optLayoutLabel">Disposizione:</span>
+            <select id="optLayout" class="bg-charcoal text-gold-light text-xs font-bold rounded-lg px-2.5 py-1.5 border border-gold/30 focus:outline-none cursor-pointer">
+              <option value="inline" data-i18n="layoutInline">Riga unica (spazi)</option>
+              <option value="newline" data-i18n="layoutNewline">Uno per riga</option>
+            </select>
+          </div>
+
+          <!-- Limite Numero Hashtag -->
+          <div class="p-3 rounded-xl bg-obsidian/90 border border-white/10 flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-gray-200" data-i18n="optLimitLabel">Limite tag:</span>
+            <select id="optLimit" class="bg-charcoal text-gold-light text-xs font-bold rounded-lg px-2.5 py-1.5 border border-gold/30 focus:outline-none cursor-pointer">
+              <option value="0" data-i18n="limitAll">Tutti</option>
+              <option value="5">Max 5 (IG/FB)</option>
+              <option value="10">Max 10</option>
+              <option value="30">Max 30</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Risultati Hashtag: 2 Colonne -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Card 1: Hashtag Puliti -->
+        <div class="bg-charcoal gold-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gold" data-i18n="cleanHashtagsTitle">
+                #️⃣ Hashtag Puliti & Deduplicati
+              </h3>
+              <span id="hashtagCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-gold/15 text-gold-light border border-gold/30">
+                0 hashtag
+              </span>
+            </div>
+
+            <textarea id="hashtagOutput" rows="5" readonly class="w-full bg-obsidian/90 text-white text-sm rounded-xl p-3.5 border border-white/10 focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="hashtagCharCount" class="text-[11px] text-gray-400">0 caratteri</span>
+            <button type="button" id="btnCopyHashtags" class="px-4 py-2.5 rounded-xl gold-btn-gradient text-xs font-extrabold cursor-pointer">
+              📋 <span data-i18n="copyHashtagsBtn">Copia Hashtag</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Testo Pulito senza Hashtag -->
+        <div class="bg-charcoal gold-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-gold-light" data-i18n="cleanCaptionTitle">
+                📝 Testo Pulito (Senza Hashtag)
+              </h3>
+              <span class="text-[11px] font-medium text-gray-400" data-i18n="cleanCaptionBadge">Caption pulita</span>
+            </div>
+
+            <textarea id="cleanTextOutput" rows="5" readonly class="w-full bg-obsidian/90 text-gray-200 text-sm rounded-xl p-3.5 border border-white/10 focus:outline-none resize-none leading-relaxed"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span id="cleanTextCharCount" class="text-[11px] text-gray-400">0 caratteri</span>
+            <button type="button" id="btnCopyCleanText" class="px-4 py-2.5 rounded-xl bg-obsidian hover:bg-white/10 border border-gold/40 text-gold-light text-xs font-bold transition cursor-pointer">
+              📋 <span data-i18n="copyCleanTextBtn">Copia Testo Pulito</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER UFFICIALE DIGITAL CREATOR LAB -->
+  <footer class="border-t border-gold/20 bg-obsidian mt-12">
+    <div class="max-w-5xl mx-auto px-4 py-8 space-y-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="text-center md:text-left">
+          <p class="font-display font-bold text-base tracking-wider gold-gradient-text">DIGITAL CREATOR LAB</p>
+          <p class="text-xs text-gray-400 mt-1" data-i18n="footerTagline">
+            Micro-tool gratuiti, AI e risorse pratiche per creator e imprenditori digitali.
+          </p>
+        </div>
+
+        <button type="button" id="btnDownloadFooter" class="px-4 py-2.5 rounded-xl bg-charcoal hover:bg-cardHover gold-border text-xs font-semibold text-gold-light flex items-center gap-2 transition cursor-pointer">
+          <span>💾</span>
+          <span data-i18n="downloadHtmlBtn">Scarica HTML (Self-Hosted)</span>
+        </button>
+      </div>
+
+      <!-- Canali Ufficiali (Solo canali approvati) -->
+      <div class="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-2">
+        <a href="https://lnk.bio/digitalcreatorlab" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-gold/15 hover:bg-gold/25 border border-gold/40 text-gold-light text-xs font-semibold transition">
+          🌐 Hub Link
+        </a>
+        <a href="https://youtube.com/@digitalcreatorlabIT" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-charcoal hover:bg-cardHover border border-white/10 hover:border-gold/40 text-gray-200 text-xs font-medium transition">
+          ▶️ YouTube
+        </a>
+        <a href="https://www.tiktok.com/@digital_creatorlab" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-charcoal hover:bg-cardHover border border-white/10 hover:border-gold/40 text-gray-200 text-xs font-medium transition">
+          🎵 TikTok
+        </a>
+        <a href="https://www.facebook.com/DigitalCreatorLabIT/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-charcoal hover:bg-cardHover border border-white/10 hover:border-gold/40 text-gray-200 text-xs font-medium transition">
+          📘 Facebook
+        </a>
+        <a href="https://x.com/v81978" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-charcoal hover:bg-cardHover border border-white/10 hover:border-gold/40 text-gray-200 text-xs font-medium transition">
+          ✖️ X (Twitter)
+        </a>
+      </div>
+
+      <div class="text-center md:text-left text-[11px] text-gray-500 pt-2 border-t border-white/5">
+        © 2026 Digital Creator Lab • Tool Gratuito per Creator • 100% Client-Side.
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL GUIDA RAPIDA -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="bg-charcoal gold-border rounded-2xl max-w-lg w-full p-6 shadow-gold-glow space-y-5 animate-fade">
+      <div class="flex items-center justify-between border-b border-gold/20 pb-3">
+        <h3 class="text-lg font-bold text-gold-light flex items-center gap-2">
+          <span>📖</span>
+          <span data-i18n="modalTitle">Guida Rapida: Testo Unicode & Hashtag</span>
+        </h3>
+        <button type="button" id="btnCloseGuide" class="w-8 h-8 rounded-lg bg-obsidian hover:bg-white/10 text-gray-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div id="modalBodyContent" class="space-y-3 text-sm text-gray-300 leading-relaxed">
+        <!-- Popolato via JS -->
+      </div>
+
+      <button type="button" id="btnCloseGuideBottom" class="w-full py-3 rounded-xl gold-btn-gradient font-bold text-sm cursor-pointer" data-i18n="modalGotIt">
+        Ho capito, iniziamo!
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastNotification" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-charcoal border border-gold text-gold-light px-4 py-3 rounded-xl shadow-gold-glow flex items-center gap-2.5 text-sm font-semibold">
+      <span id="toastIcon">✅</span>
+      <span id="toastMessage">Copiato!</span>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    (function () {
+      const state = {
+        lang: 'it',
+        activeTab: 'unicode'
+      };
+
+      // Dizionario Traduzioni IT / EN
+      const i18n = {
+        it: {
+          appTitlePrefix: 'Formattatore Testo &',
+          appTitleHighlight: 'Pulitore Hashtag',
+          guideBtn: 'Guida Rapida',
+          downloadShortBtn: 'Scarica HTML',
+          downloadHtmlBtn: 'Scarica HTML (Self-Hosted)',
+          heroSubtitle: 'Metti in risalto i titoli dei tuoi post Facebook in <strong class="text-gold-light">Grassetto e Corsivo Unicode</strong> oppure estrai, deduplica e pulisci gli hashtag in un clic.',
+          tab1Title: 'Formattatore Testo (FB / IG)',
+          tab2Title: 'Estrattore & Pulitore Hashtag',
+          unicodeInputLabel: 'Scrivi o incolla il testo da formattare',
+          sampleBtn: '✨ Esempio',
+          clearBtn: '🗑️ Pulisci',
+          quickSymbolsLabel: 'Simboli rapidi:',
+          hashtagInputLabel: 'Incolla un post con #hashtag sparsi oppure una lista di parole chiave',
+          optDedup: 'Rimuovi duplicati',
+          optAutoPrefix: 'Aggiungi # a tutte le parole',
+          optSort: 'Ordina A → Z',
+          optCaseLabel: 'Formato:',
+          caseKeep: 'Originale',
+          caseLower: 'tutto minuscolo',
+          caseCamel: 'PrimaMaiuscola',
+          optLayoutLabel: 'Disposizione:',
+          layoutInline: 'Riga unica (spazi)',
+          layoutNewline: 'Uno per riga',
+          optLimitLabel: 'Limite tag:',
+          limitAll: 'Tutti',
+          cleanHashtagsTitle: '#️⃣ Hashtag Puliti & Deduplicati',
+          copyHashtagsBtn: 'Copia Hashtag',
+          cleanCaptionTitle: '📝 Testo Pulito (Senza Hashtag)',
+          cleanCaptionBadge: 'Caption pulita',
+          copyCleanTextBtn: 'Copia Testo Pulito',
+          footerTagline: 'Micro-tool gratuiti, AI e risorse pratiche per creator e imprenditori digitali.',
+          modalTitle: 'Guida Rapida: Testo Unicode & Hashtag',
+          modalGotIt: 'Ho capito, iniziamo!',
+          modalHtml: `
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">1. Come funziona il Grassetto su Facebook?</p>
+              <p class="text-xs text-gray-300">Facebook non ha un tasto "Grassetto" nei post normali. Questo tool converte le lettere in veri simboli matematici Unicode che restano in grassetto o corsivo ovunque li incolli (FB, IG, X, LinkedIn).</p>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">2. Non esagerare con i font speciali</p>
+              <p class="text-xs text-gray-300">Usa <strong>Bold Sans</strong> solo per la prima riga (il gancio del post) o per i titoli dei punti elenco: così aumenti la lettura senza affaticare gli occhi.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">3. Estrattore & Pulitore Hashtag</p>
+              <p class="text-xs text-gray-300">Incolla un vecchio post pieno di tag mescolati al testo: l'app estrae tutti gli #hashtag, elimina i doppioni e ti restituisce separatamente sia i tag puliti sia il testo della caption libero.</p>
+            </div>
+          `,
+          copyBtn: '📋 Copia',
+          copiedBtn: '✅ Copiato!',
+          toastCopied: 'Testo copiato negli appunti!',
+          toastDownloaded: 'File HTML scaricato!',
+          charsWordLabel: (c, w) => `${c} caratteri • ${w} parole`,
+          charsOnly: (c) => `${c} caratteri`,
+          sampleUnicodeText: '3 Errori nei Post Facebook che Bloccano le Visualizzazioni',
+          sampleHashtagText: 'Nuovo tool gratuito per creator! #DigitalCreatorLab #socialmedia #AI #ai #MarketingDigitale crescita, video, reel #SocialMedia'
+        },
+        en: {
+          appTitlePrefix: 'Unicode Text &',
+          appTitleHighlight: 'Hashtag Cleaner',
+          guideBtn: 'Quick Guide',
+          downloadShortBtn: 'Download HTML',
+          downloadHtmlBtn: 'Download HTML (Self-Hosted)',
+          heroSubtitle: 'Make your Facebook & LinkedIn hooks pop with <strong class="text-gold-light">Unicode Bold & Italic</strong> or extract, deduplicate, and clean hashtags in one click.',
+          tab1Title: 'Unicode Text Formatter',
+          tab2Title: 'Hashtag Extractor & Cleaner',
+          unicodeInputLabel: 'Type or paste the text you want to format',
+          sampleBtn: '✨ Sample',
+          clearBtn: '🗑️ Clear',
+          quickSymbolsLabel: 'Quick symbols:',
+          hashtagInputLabel: 'Paste a messy post with #hashtags or a raw list of keywords',
+          optDedup: 'Remove duplicates',
+          optAutoPrefix: 'Auto-add # to all words',
+          optSort: 'Sort A → Z',
+          optCaseLabel: 'Casing:',
+          caseKeep: 'Keep original',
+          caseLower: 'all lowercase',
+          caseCamel: 'Capitalized',
+          optLayoutLabel: 'Layout:',
+          layoutInline: 'Single line (spaces)',
+          layoutNewline: 'One per line',
+          optLimitLabel: 'Tag limit:',
+          limitAll: 'All',
+          cleanHashtagsTitle: '#️⃣ Clean & Deduplicated Hashtags',
+          copyHashtagsBtn: 'Copy Hashtags',
+          cleanCaptionTitle: '📝 Clean Caption (Hashtags Removed)',
+          cleanCaptionBadge: 'Clean text',
+          copyCleanTextBtn: 'Copy Clean Text',
+          footerTagline: 'Free micro-tools, AI & practical resources for creators and digital entrepreneurs.',
+          modalTitle: 'Quick Guide: Unicode Text & Hashtags',
+          modalGotIt: 'Got it, let’s start!',
+          modalHtml: `
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">1. How does Bold work on Facebook?</p>
+              <p class="text-xs text-gray-300">Social platforms lack native bold buttons in standard posts. This tool maps standard letters to mathematical Unicode characters that stay bold or italic anywhere you paste them.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">2. Best Practice for Readability</p>
+              <p class="text-xs text-gray-300">Use <strong>Bold Sans</strong> only for your opening hook or bullet headers so your post stands out in the feed while remaining effortless to read.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold/20">
+              <p class="font-bold text-gold-light mb-1">3. Hashtag Extractor & Cleaner</p>
+              <p class="text-xs text-gray-300">Paste a post with scattered hashtags or comma-separated keywords: it strips duplicates, formats cleanly, and separates your clean caption from your tag block.</p>
+            </div>
+          `,
+          copyBtn: '📋 Copy',
+          copiedBtn: '✅ Copied!',
+          toastCopied: 'Copied to clipboard!',
+          toastDownloaded: 'HTML file downloaded!',
+          charsWordLabel: (c, w) => `${c} chars • ${w} words`,
+          charsOnly: (c) => `${c} chars`,
+          sampleUnicodeText: '3 Facebook Post Mistakes Killing Your Organic Reach',
+          sampleHashtagText: 'New free tool for creators! #DigitalCreatorLab #socialmedia #AI #ai #ContentCreation growth, reels, video #SocialMedia'
+        }
+      };
+
+      // =========================================================
+      // MOTORE DI CONVERSIONE UNICODE (Gestione Surrogate Pairs)
+      // =========================================================
+      const unicodeRanges = {
+        boldSans:   { upper: 0x1D5D4, lower: 0x1D5EE, digit: 0x1D7EC },
+        boldSerif:  { upper: 0x1D400, lower: 0x1D41A, digit: 0x1D7CE },
+        italicSans: { upper: 0x1D608, lower: 0x1D622, digit: null },
+        boldItalic: { upper: 0x1D63C, lower: 0x1D656, digit: null },
+        monospace:  { upper: 0x1D670, lower: 0x1D68A, digit: 0x1D7F6 }
+      };
+
+      // Normalizza vocali accentate comuni per permettere la conversione Unicode pulita
+      const accentFoldMap = {
+        'à': 'a', 'á': 'a', 'â': 'a', 'ä': 'a',
+        'è': 'e', 'é': 'e', 'ê': 'e', 'ë': 'e',
+        'ì': 'i', 'í': 'i', 'î': 'i', 'ï': 'i',
+        'ò': 'o', 'ó': 'o', 'ô': 'o', 'ö': 'o',
+        'ù': 'u', 'ú': 'u', 'û': 'u', 'ü': 'u',
+        'À': 'A', 'Á': 'A', 'Â': 'A', 'Ä': 'A',
+        'È': 'E', 'É': 'E', 'Ê': 'E', 'Ë': 'E',
+        'Ì': 'I', 'Í': 'I', 'Î': 'I', 'Ï': 'I',
+        'Ò': 'O', 'Ó': 'O', 'Ô': 'O', 'Ö': 'O',
+        'Ù': 'U', 'Ú': 'U', 'Û': 'U', 'Ü': 'U'
+      };
+
+      function mapMathUnicode(text, styleKey) {
+        const range = unicodeRanges[styleKey];
+        if (!range) return text;
+        let out = '';
+        for (const ch of text) {
+          const baseChar = accentFoldMap[ch] || ch;
+          const code = baseChar.codePointAt(0);
+          if (code >= 65 && code <= 90 && range.upper) {
+            out += String.fromCodePoint(range.upper + (code - 65));
+          } else if (code >= 97 && code <= 122 && range.lower) {
+            out += String.fromCodePoint(range.lower + (code - 97));
+          } else if (code >= 48 && code <= 57 && range.digit) {
+            out += String.fromCodePoint(range.digit + (code - 48));
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function toCircled(text) {
+        let out = '';
+        for (const ch of text) {
+          const baseChar = accentFoldMap[ch] || ch;
+          const code = baseChar.codePointAt(0);
+          if (code >= 65 && code <= 90) {
+            out += String.fromCodePoint(0x24B6 + (code - 65));
+          } else if (code >= 97 && code <= 122) {
+            out += String.fromCodePoint(0x24D0 + (code - 97));
+          } else if (code >= 49 && code <= 57) {
+            out += String.fromCodePoint(0x2460 + (code - 49));
+          } else if (code === 48) {
+            out += '⓪';
+          } else {
+            out += ch;
+          }
+        }
+        return out;
+      }
+
+      function applyCombiningMark(text, mark) {
+        let out = '';
+        for (const ch of text) {
+          if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t') {
+            out += ch;
+          } else {
+            out += ch + mark;
+          }
+        }
+        return out;
+      }
+
+      function toTitleCase(text) {
+        return text.replace(/\S+/g, word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase());
+      }
+
+      // Definizione degli 8 Stili disponibili
+      const styleDefinitions = [
+        {
+          id: 'boldSans',
+          nameIT: 'Grassetto Pulito (Bold Sans)',
+          nameEN: 'Clean Bold (Bold Sans)',
+          badgeIT: 'Consigliato per Titoli FB',
+          badgeEN: 'Best for FB Hooks',
+          transform: (t) => mapMathUnicode(t, 'boldSans')
+        },
+        {
+          id: 'boldSerif',
+          nameIT: 'Grassetto Classico (Bold Serif)',
+          nameEN: 'Classic Bold (Bold Serif)',
+          badgeIT: 'Editoriale',
+          badgeEN: 'Editorial',
+          transform: (t) => mapMathUnicode(t, 'boldSerif')
+        },
+        {
+          id: 'italicSans',
+          nameIT: 'Corsivo Pulito (Italic Sans)',
+          nameEN: 'Clean Italic (Italic Sans)',
+          badgeIT: 'Enfasi',
+          badgeEN: 'Emphasis',
+          transform: (t) => mapMathUnicode(t, 'italicSans')
+        },
+        {
+          id: 'boldItalic',
+          nameIT: 'Grassetto + Corsivo',
+          nameEN: 'Bold + Italic',
+          badgeIT: 'Alto Impatto',
+          badgeEN: 'High Impact',
+          transform: (t) => mapMathUnicode(t, 'boldItalic')
+        },
+        {
+          id: 'monospace',
+          nameIT: 'Macchina da Scrivere (Monospace)',
+          nameEN: 'Typewriter (Monospace)',
+          badgeIT: 'Tech / Prompt',
+          badgeEN: 'Tech / Prompt',
+          transform: (t) => mapMathUnicode(t, 'monospace')
+        },
+        {
+          id: 'circled',
+          nameIT: 'Cerchiato (Circled)',
+          nameEN: 'Circled Letters',
+          badgeIT: 'Badge / Elenchi',
+          badgeEN: 'Badges',
+          transform: (t) => toCircled(t)
+        },
+        {
+          id: 'underline',
+          nameIT: 'Sottolineato Unicode',
+          nameEN: 'Unicode Underline',
+          badgeIT: 'Parole Chiave',
+          badgeEN: 'Keywords',
+          transform: (t) => applyCombiningMark(t, '\u0332')
+        },
+        {
+          id: 'upperTitle',
+          nameIT: 'MAIUSCOLO / Title Case',
+          nameEN: 'UPPERCASE / Title Case',
+          badgeIT: 'Pulito 100%',
+          badgeEN: '100% Native',
+          transform: (t) => `${t.toUpperCase()}\n${toTitleCase(t)}`
+        }
+      ];
+
+      // Riferimenti DOM
+      const els = {
+        langIT: document.getElementById('langIT'),
+        langEN: document.getElementById('langEN'),
+        tabBtnUnicode: document.getElementById('tabBtnUnicode'),
+        tabBtnHashtag: document.getElementById('tabBtnHashtag'),
+        panelUnicode: document.getElementById('panelUnicode'),
+        panelHashtag: document.getElementById('panelHashtag'),
+        unicodeInput: document.getElementById('unicodeInput'),
+        unicodeStats: document.getElementById('unicodeStats'),
+        unicodeStylesGrid: document.getElementById('unicodeStylesGrid'),
+        btnUnicodeSample: document.getElementById('btnUnicodeSample'),
+        btnUnicodeClear: document.getElementById('btnUnicodeClear'),
+        symbolChips: document.querySelectorAll('.symbol-chip'),
+        hashtagInput: document.getElementById('hashtagInput'),
+        btnHashtagSample: document.getElementById('btnHashtagSample'),
+        btnHashtagClear: document.getElementById('btnHashtagClear'),
+        optDedup: document.getElementById('optDedup'),
+        optAutoPrefix: document.getElementById('optAutoPrefix'),
+        optSort: document.getElementById('optSort'),
+        optCase: document.getElementById('optCase'),
+        optLayout: document.getElementById('optLayout'),
+        optLimit: document.getElementById('optLimit'),
+        hashtagOutput: document.getElementById('hashtagOutput'),
+        hashtagCountBadge: document.getElementById('hashtagCountBadge'),
+        hashtagCharCount: document.getElementById('hashtagCharCount'),
+        btnCopyHashtags: document.getElementById('btnCopyHashtags'),
+        cleanTextOutput: document.getElementById('cleanTextOutput'),
+        cleanTextCharCount: document.getElementById('cleanTextCharCount'),
+        btnCopyCleanText: document.getElementById('btnCopyCleanText'),
+        btnOpenGuide: document.getElementById('btnOpenGuide'),
+        btnCloseGuide: document.getElementById('btnCloseGuide'),
+        btnCloseGuideBottom: document.getElementById('btnCloseGuideBottom'),
+        guideModal: document.getElementById('guideModal'),
+        modalBodyContent: document.getElementById('modalBodyContent'),
+        btnDownloadTop: document.getElementById('btnDownloadTop'),
+        btnDownloadFooter: document.getElementById('btnDownloadFooter'),
+        toast: document.getElementById('toastNotification'),
+        toastMessage: document.getElementById('toastMessage'),
+        toastIcon: document.getElementById('toastIcon')
+      };
+
+      // Toast helper
+      let toastTimer;
+      function showToast(msg, icon = '✅') {
+        els.toastMessage.textContent = msg;
+        els.toastIcon.textContent = icon;
+        els.toast.classList.remove('translate-y-20', 'opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.toast.classList.add('translate-y-20', 'opacity-0');
+        }, 2400);
+      }
+
+      // Copia sicura negli appunti
+      function copyText(text, onSuccess) {
+        if (!text) return;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          if (onSuccess) onSuccess();
+        } catch (e) {
+          console.error('Copy failed', e);
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Render Card Unicode
+      function renderUnicodeOutputs() {
+        const dict = i18n[state.lang];
+        const raw = els.unicodeInput.value;
+        const sourceText = raw.trim() ? raw : dict.sampleUnicodeText;
+
+        // Statistiche input
+        const charLen = raw.length;
+        const wordLen = raw.trim() ? raw.trim().split(/\s+/).length : 0;
+        els.unicodeStats.textContent = dict.charsWordLabel(charLen, wordLen);
+
+        els.unicodeStylesGrid.innerHTML = '';
+
+        styleDefinitions.forEach(style => {
+          const converted = style.transform(sourceText);
+          const title = state.lang === 'it' ? style.nameIT : style.nameEN;
+          const badge = state.lang === 'it' ? style.badgeIT : style.badgeEN;
+
+          const card = document.createElement('div');
+          card.className = 'bg-charcoal gold-border rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3.5 hover:border-gold/50 transition';
+          card.innerHTML = `
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-gold-light">${title}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/25">${badge}</span>
+              </div>
+              <div class="bg-obsidian/90 border border-white/10 rounded-xl p-3.5 text-sm sm:text-base text-white whitespace-pre-wrap break-words min-h-[56px] leading-relaxed select-all">${escapeHtml(converted)}</div>
+            </div>
+            <div class="flex justify-end">
+              <button type="button" class="copy-style-btn px-4 py-2 rounded-xl gold-btn-gradient text-xs font-extrabold cursor-pointer">
+                ${dict.copyBtn}
+              </button>
+            </div>
+          `;
+
+          const btn = card.querySelector('.copy-style-btn');
+          btn.addEventListener('click', () => {
+            copyText(converted, () => {
+              btn.textContent = dict.copiedBtn;
+              showToast(dict.toastCopied, '📋');
+              setTimeout(() => {
+                btn.textContent = dict.copyBtn;
+              }, 1500);
+            });
+          });
+
+          els.unicodeStylesGrid.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      // =========================================================
+      // MOTORE ESTRATTORE & PULITORE HASHTAG
+      // =========================================================
+      function processHashtags() {
+        const dict = i18n[state.lang];
+        const raw = els.hashtagInput.value;
+        const dedup = els.optDedup.checked;
+        const autoPrefix = els.optAutoPrefix.checked;
+        const sortAZ = els.optSort.checked;
+        const caseMode = els.optCase.value;
+        const layout = els.optLayout.value;
+        const limit = parseInt(els.optLimit.value, 10);
+
+        if (!raw.trim()) {
+          els.hashtagOutput.value = '';
+          els.cleanTextOutput.value = '';
+          els.hashtagCountBadge.textContent = '0 hashtag';
+          els.hashtagCharCount.textContent = dict.charsOnly(0);
+          els.cleanTextCharCount.textContent = dict.charsOnly(0);
+          return;
+        }
+
+        let extracted = [];
+        let cleanCaption = raw;
+
+        // Controlla se il testo contiene già simboli #
+        const hasHashSymbols = /#[a-zA-Z0-9_\u00C0-\u024F]+/.test(raw);
+
+        if (hasHashSymbols) {
+          // 1. Estrae tutti gli hashtag esistenti
+          const matches = raw.match(/#[a-zA-Z0-9_\u00C0-\u024F]+/g) || [];
+          extracted.push(...matches);
+
+          // 2. Rimuove gli hashtag dal testo per creare la caption pulita
+          cleanCaption = raw.replace(/#[a-zA-Z0-9_\u00C0-\u024F]+/g, '');
+
+          // 3. Se autoPrefix è attivo, cerca eventuali parole separate da virgole in coda
+          if (autoPrefix) {
+            const commaTokens = cleanCaption.match(/(?:^|,\s*)([a-zA-Z0-9_\u00C0-\u024F]{2,})(?=\s*,|$)/g);
+            if (commaTokens && commaTokens.length >= 2) {
+              commaTokens.forEach(tok => {
+                const word = tok.replace(/,/g, '').trim();
+                if (word) extracted.push('#' + word);
+              });
+            }
+          }
+        } else {
+          // L'utente ha incollato una lista grezza di parole chiave senza #
+          const tokens = raw
+            .split(/[\s,;|/]+/)
+            .map(t => t.replace(/^#+/, '').replace(/[^\w\u00C0-\u024F]/g, ''))
+            .filter(t => t.length > 0);
+
+          if (autoPrefix) {
+            extracted = tokens.map(t => '#' + t);
+          } else {
+            extracted = tokens;
+          }
+          cleanCaption = '';
+        }
+
+        // Applica formato maiuscole/minuscole
+        extracted = extracted.map(tag => {
+          const prefix = tag.startsWith('#') ? '#' : '';
+          const body = tag.replace(/^#+/, '');
+          if (!body) return '';
+          if (caseMode === 'lower') {
+            return prefix + body.toLowerCase();
+          } else if (caseMode === 'camel') {
+            return prefix + body.charAt(0).toUpperCase() + body.slice(1);
+          }
+          return prefix + body;
+        }).filter(Boolean);
+
+        // Deduplica case-insensitive mantenendo l'ordine
+        if (dedup) {
+          const seen = new Set();
+          extracted = extracted.filter(tag => {
+            const key = tag.toLowerCase();
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        }
+
+        // Ordinamento alfabetico
+        if (sortAZ) {
+          extracted.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+        }
+
+        // Limite numero tag
+        if (limit > 0 && extracted.length > limit) {
+          extracted = extracted.slice(0, limit);
+        }
+
+        const separator = layout === 'newline' ? '\n' : ' ';
+        const finalHashtags = extracted.join(separator);
+
+        // Pulizia spazi doppi e righe vuote nella caption senza hashtag
+        const finalCleanText = cleanCaption
+          .replace(/[ \t]{2,}/g, ' ')
+          .replace(/\s+([,.!?;:])/g, '$1')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+
+        els.hashtagOutput.value = finalHashtags;
+        els.cleanTextOutput.value = finalCleanText;
+        els.hashtagCountBadge.textContent = `${extracted.length} hashtag`;
+        els.hashtagCharCount.textContent = dict.charsOnly(finalHashtags.length);
+        els.cleanTextCharCount.textContent = dict.charsOnly(finalCleanText.length);
+      }
+
+      // Cambio Tab
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        if (tabName === 'unicode') {
+          els.panelUnicode.classList.remove('hidden');
+          els.panelHashtag.classList.add('hidden');
+          els.tabBtnUnicode.className = 'py-3 px-3 sm:px-5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer gold-btn-gradient shadow-md';
+          els.tabBtnHashtag.className = 'py-3 px-3 sm:px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-gray-300 hover:text-white hover:bg-obsidian/60';
+        } else {
+          els.panelHashtag.classList.remove('hidden');
+          els.panelUnicode.classList.add('hidden');
+          els.tabBtnHashtag.className = 'py-3 px-3 sm:px-5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer gold-btn-gradient shadow-md';
+          els.tabBtnUnicode.className = 'py-3 px-3 sm:px-5 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition cursor-pointer text-gray-300 hover:text-white hover:bg-obsidian/60';
+        }
+      }
+
+      // Cambio Lingua
+      function setLanguage(lang) {
+        state.lang = lang;
+        const dict = i18n[lang];
+
+        if (lang === 'it') {
+          els.langIT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-gold text-obsidian';
+          els.langEN.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white';
+          els.unicodeInput.placeholder = 'Scrivi qui il titolo o la frase del tuo post Facebook...';
+          els.hashtagInput.placeholder = 'Es. Nuovo video online! #creator #ai #Creator #socialmedia tool, marketing, crescita...';
+        } else {
+          els.langEN.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer bg-gold text-obsidian';
+          els.langIT.className = 'px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer text-gray-400 hover:text-white';
+          els.unicodeInput.placeholder = 'Type or paste your Facebook post hook or title here...';
+          els.hashtagInput.placeholder = 'E.g. New video is live! #creator #ai #Creator #socialmedia tools, marketing, growth...';
+        }
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key]) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        els.modalBodyContent.innerHTML = dict.modalHtml;
+        renderUnicodeOutputs();
+        processHashtags();
+      }
+
+      // Download HTML Self-Hosted
+      function downloadStandaloneHtml() {
+        const htmlString = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlString], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'formattatore-testo-pulitore-hashtag-digital-creator-lab.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(i18n[state.lang].toastDownloaded, '💾');
+      }
+
+      // Event Listeners
+      els.tabBtnUnicode.addEventListener('click', () => switchTab('unicode'));
+      els.tabBtnHashtag.addEventListener('click', () => switchTab('hashtag'));
+
+      els.unicodeInput.addEventListener('input', renderUnicodeOutputs);
+      els.btnUnicodeSample.addEventListener('click', () => {
+        els.unicodeInput.value = i18n[state.lang].sampleUnicodeText;
+        renderUnicodeOutputs();
+      });
+      els.btnUnicodeClear.addEventListener('click', () => {
+        els.unicodeInput.value = '';
+        renderUnicodeOutputs();
+        els.unicodeInput.focus();
+      });
+
+      // Inserimento simboli rapidi nella posizione del cursore
+      els.symbolChips.forEach(chip => {
+        chip.addEventListener('click', () => {
+          const sym = chip.dataset.insert.replace(/\\n/g, '\n');
+          const ta = els.unicodeInput;
+          const start = ta.selectionStart || 0;
+          const end = ta.selectionEnd || 0;
+          ta.value = ta.value.slice(0, start) + sym + ta.value.slice(end);
+          ta.focus();
+          ta.selectionStart = ta.selectionEnd = start + sym.length;
+          renderUnicodeOutputs();
+        });
+      });
+
+      // Listeners Hashtag
+      els.hashtagInput.addEventListener('input', processHashtags);
+      [els.optDedup, els.optAutoPrefix, els.optSort, els.optCase, els.optLayout, els.optLimit].forEach(ctrl => {
+        ctrl.addEventListener('change', processHashtags);
+      });
+
+      els.btnHashtagSample.addEventListener('click', () => {
+        els.hashtagInput.value = i18n[state.lang].sampleHashtagText;
+        processHashtags();
+      });
+
+      els.btnHashtagClear.addEventListener('click', () => {
+        els.hashtagInput.value = '';
+        processHashtags();
+        els.hashtagInput.focus();
+      });
+
+      els.btnCopyHashtags.addEventListener('click', () => {
+        copyText(els.hashtagOutput.value, () => showToast(i18n[state.lang].toastCopied, '#️⃣'));
+      });
+
+      els.btnCopyCleanText.addEventListener('click', () => {
+        copyText(els.cleanTextOutput.value, () => showToast(i18n[state.lang].toastCopied, '📝'));
+      });
+
+      // Lingua & Download
+      els.langIT.addEventListener('click', () => setLanguage('it'));
+      els.langEN.addEventListener('click', () => setLanguage('en'));
+      els.btnDownloadTop.addEventListener('click', downloadStandaloneHtml);
+      els.btnDownloadFooter.addEventListener('click', downloadStandaloneHtml);
+
+      // Modal Guida
+      els.btnOpenGuide.addEventListener('click', () => {
+        els.guideModal.classList.remove('hidden');
+        els.guideModal.classList.add('flex');
+      });
+      [els.btnCloseGuide, els.btnCloseGuideBottom].forEach(btn => {
+        btn.addEventListener('click', () => {
+          els.guideModal.classList.add('hidden');
+          els.guideModal.classList.remove('flex');
+        });
+      });
+      els.guideModal.addEventListener('click', (e) => {
+        if (e.target === els.guideModal) {
+          els.guideModal.classList.add('hidden');
+          els.guideModal.classList.remove('flex');
+        }
+      });
+
+      // Init
+      setLanguage('it');
+    })();
+  </script>
+</body>
+</html>
